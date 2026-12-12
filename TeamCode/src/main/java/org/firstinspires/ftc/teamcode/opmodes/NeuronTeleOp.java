@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronDrive;
 import org.firstinspires.ftc.teamcode.neuronpathing.NeuronLocalizer;
-import org.firstinspires.ftc.teamcode.subsystems.ExampleClaw;
 
 /**
  * Manual TeleOp on top of Neuron Pathing. Drive with the left stick's y/x and
@@ -27,7 +26,6 @@ public class NeuronTeleOp extends LinearOpMode {
     public void runOpMode() {
         NeuronLocalizer localizer = new NeuronLocalizer(hardwareMap, telemetry, /*xOffsetMm=*/0, /*yOffsetMm=*/0);
         NeuronDrive drive = new NeuronDrive(hardwareMap, localizer, /*trackWidthIn=*/14);
-        ExampleClaw claw = new ExampleClaw(hardwareMap);
 
         waitForStart();
 
@@ -37,14 +35,14 @@ public class NeuronTeleOp extends LinearOpMode {
 
             // A subsystem's public methods are called directly, gated by gamepad buttons.
             // *WasPressed() edge-detects so holding the button doesn't spam toggle().
-            if (gamepad1.aWasPressed()) claw.toggle();
-            claw.update();
+
 
             telemetry.addData("x", drive.pose.x);
             telemetry.addData("y", drive.pose.y);
             telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.h));
-            telemetry.addData("claw", claw.state);
             telemetry.update();
         }
     }
+
+
 }

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.neuronpathing;
 
 import static org.firstinspires.ftc.teamcode.neuronpathing.MathFunc.angleWrap;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -77,15 +78,15 @@ public class NeuronDrive {
      *                     Used for the spline pursuit turn-rate calculation.
      */
     public NeuronDrive(HardwareMap hwMap, NeuronLocalizer localizer, double trackWidthIn,
-                        String frontLeftName, String frontRightName,
-                        String backLeftName, String backRightName) {
+                       String frontLeftName, String frontRightName,
+                       String backLeftName, String backRightName) {
         this.localizer = localizer;
         this.trackWidth = trackWidthIn;
 
-        frontLeft = hwMap.get(DcMotorEx.class, frontLeftName);
-        frontRight = hwMap.get(DcMotorEx.class, frontRightName);
-        backLeft = hwMap.get(DcMotorEx.class, backLeftName);
-        backRight = hwMap.get(DcMotorEx.class, backRightName);
+        frontLeft = hwMap.get(DcMotorEx.class, "left_front_drive");
+        frontRight = hwMap.get(DcMotorEx.class, "right_front_drive");
+        backLeft = hwMap.get(DcMotorEx.class, "left_back_drive");
+        backRight = hwMap.get(DcMotorEx.class, "right_back_drive");
 
         for (DcMotorEx motor : new DcMotorEx[]{frontLeft, frontRight, backLeft, backRight}) {
             motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
@@ -94,8 +95,11 @@ public class NeuronDrive {
         }
 
         // Standard goBILDA/REV mecanum wiring: left side motors reversed.
-        frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
-        backLeft.setDirection(DcMotorEx.Direction.REVERSE);
+        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+        frontRight.setDirection(DcMotor.Direction.FORWARD);
+        backLeft.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.REVERSE);
+
     }
 
     /** Convenience constructor with the common "frontLeft/frontRight/backLeft/backRight" hardware config names. */
@@ -323,4 +327,5 @@ public class NeuronDrive {
     public void relocalize(double x, double y, double hDeg) {
         localizer.setPosition(new Pose2D(x, y, Math.toRadians(hDeg)));
     }
+
 }
