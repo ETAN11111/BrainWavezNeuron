@@ -60,21 +60,22 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     private DcMotorEx launcher = null;
     private Servo leftIntakeServo = null;
     private Servo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    private DcMotor windmillLeft = null;
+    private DcMotor windmillRight = null;
 
     /*
      * Launcher velocities in encoder ticks per second (28 ticks per revolution,
      * so RPM = ticks / 28 * 60). The windmill only feeds once the launcher is above the minimum.
      */
-    public final int LAUNCHER_TARGET_VELOCITY = 1210; // ~2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1160;    // ~2571 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1250; // ~2678 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 1200;    // ~2571 RPM
 
     /*
      * Flower servo position. The left servo is REVERSED in init(), so the SAME value
      * on both servos moves them as mirror images (forward/down together).
      * Tune this one number (e.g. 0.4) and both sides follow.
      */
-    public final double FLOWER_POSITION = 0.3;
+    public final double FLOWER_POSITION = 0.33;
 
     // Drive powers (class-level so telemetry can read them)
     private double leftFrontPower;
@@ -94,7 +95,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        windmillLeft = hardwareMap.get(DcMotor.class, "windmill_left");
+        windmillRight = hardwareMap.get(DcMotor.class, "windmill_right");
         leftIntakeServo = hardwareMap.get(Servo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(Servo.class, "right_intake_servo");
 
@@ -119,8 +121,9 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
                 new PIDFCoefficients(40, 0, 0, 12.5));
 
         // Windmill feeder.
-        windmillServo.setPower(0);
-        windmillServo.setDirection(CRServo.Direction.REVERSE);
+        windmillRight.setPower(0);
+        windmillLeft.setPower(0);
+        windmillRight.setDirection(CRServo.Direction.REVERSE);
 
         // The two flower servos face each other, so one must be reversed for them
         // to move in unison. The right side is known-good; the left is the mirrored one.
@@ -176,7 +179,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         mecanumDrive(0, 0, 0);
         intake.setPower(0);
         launcher.setVelocity(0);
-        windmillServo.setPower(0);
+        windmillLeft.setPower(0);
+        windmillRight.setPower(0);
     }
 
     private void mecanumDrive(double forward, double strafe, double rotate) {
@@ -214,12 +218,15 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         // Feed only once the launcher is fast enough for a good shot. Extra intake power
         // helps dislodge stuck elements in the hopper.
         if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(1);
+            windmillLeft.setPower(0.18);
+            windmillRight.setPower(0.18);
             intakePower += 0.5;
         } else if (gamepad1.left_bumper) {
-            windmillServo.setPower(-1);
+            windmillRight.setPower(-1);
+            windmillLeft.setPower(-1);
         } else {
-            windmillServo.setPower(0);
+            windmillRight.setPower(0);
+            windmillLeft.setPower(0);
         }
     }
 

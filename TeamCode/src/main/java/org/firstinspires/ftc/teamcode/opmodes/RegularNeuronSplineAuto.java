@@ -29,14 +29,15 @@ import org.firstinspires.ftc.teamcode.neuronpathing.Pose2D;
 public class RegularNeuronSplineAuto extends LinearOpMode {
     NeuronLocalizer localizer;
     NeuronDrive drive;
-    private static final double LAUNCHER_TARGET_VELOCITY = 1200;
-    private static final double LAUNCHER_MIN_VELOCITY = 1150;
+    private static final double LAUNCHER_TARGET_VELOCITY = 1220;
+    private static final double LAUNCHER_MIN_VELOCITY = 1170;
     private DcMotorEx launcher;
     private DcMotor intake;
 
     private Servo leftIntakeServo;
     private Servo rightIntakeServo;
-    private CRServo windmillServo;
+    private DcMotor windmillRight;
+    private DcMotor windmillLeft;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -44,7 +45,8 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
 
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        windmillLeft = hardwareMap.get(DcMotor.class, "windmill_left");
+        windmillRight = hardwareMap.get(DcMotor.class, "windmill_right");
         leftIntakeServo = hardwareMap.get(Servo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(Servo.class, "right_intake_servo");
 
@@ -53,8 +55,9 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
 
         rightIntakeServo.setDirection(Servo.Direction.FORWARD);
         leftIntakeServo.setDirection(Servo.Direction.REVERSE);
-
-        windmillServo.setDirection(CRServo.Direction.REVERSE);
+        windmillRight.setDirection(DcMotor.Direction.REVERSE);
+        windmillRight.setPower(0);
+        windmillLeft.setPower(0);
 
         localizer = new NeuronLocalizer(hardwareMap, telemetry, /*xOffsetMm=*/0, /*yOffsetMm=*/0);
         drive = new NeuronDrive(hardwareMap, localizer, /*trackWidthIn=*/14);
@@ -76,12 +79,12 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
         driveToTarget();
         intake.setPower(1.0);
         waitMs(50);
-        drive.goToPoint(new Pose2D(139, 10, Math.toRadians(0)), false, 1);
+        drive.goToPoint(new Pose2D(140, 10, Math.toRadians(0)), false, 1);
         timeDrive(900);
         waitMs(500);
         drive.goToPoint(new Pose2D(130, 10, Math.toRadians(0)), false, 1);
         driveToTarget();
-        drive.goToPoint(new Pose2D(139, 10, Math.toRadians(0)), false, 1);
+        drive.goToPoint(new Pose2D(140, 10, Math.toRadians(0)), false, 1);
         timeDrive(900);
         waitMs(500);
         drive.goToPoint(new Pose2D(125, 18.5, Math.toRadians(0)), false, 1);
@@ -92,11 +95,17 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
         driveToTarget();
         drive.goToPoint(new Pose2D(23.5, 61.5, Math.toRadians(0)), false, 1);
         driveToTarget();
+        launcher.setVelocity(1100);
         drive.goToPoint(new Pose2D(12, 61.5, Math.toRadians(180)), false, 1);
+        driveToTarget();
+        waitMs(100);
         shoot();
+//        drive.splineToPoint(new Pose2D(24, 12, Math.toRadians(180)), false, false, 1, 1);
+//        driveToTarget();
+//        waitMs(2500);
         drive.goToPoint(new Pose2D(24, 48, Math.toRadians(180)), false, 1);
         driveToTarget();
-        setFlowerPosition(0.3);
+        setFlowerPosition(0.33);
         intake.setPower(1.0);
         waitMs(1000);
         drive.goToPoint(new Pose2D(9.5, 48, Math.toRadians(180)), false, 1);
@@ -106,28 +115,12 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
         driveToTarget();
         setFlowerPosition(0.8);
         intake.setPower(0);
+        launcher.setVelocity(1100);
         drive.goToPoint(new Pose2D(13.5, 61, Math.toRadians(180)), false, 1);
         driveToTarget();
         shoot();
-        drive.goToPoint(new Pose2D(45, 27.5, Math.toRadians(270)), false, 1);
+        drive.splineToPoint(new Pose2D(24, 12, Math.toRadians(180)), false, false, 1, 1);
         driveToTarget();
-        drive.goToPoint(new Pose2D(96, 20, Math.toRadians(270)), false, 1);
-        driveToTarget();
-        setFlowerPosition(0.3);
-        intake.setPower(1.0);
-        waitMs(1000);
-        drive.goToPoint(new Pose2D(96, 15.5, Math.toRadians(270)), false, 1);
-        timeDrive(900);
-        waitMs(600);
-        drive.goToPoint(new Pose2D(96, 28, Math.toRadians(270)), false, 1);
-        driveToTarget();
-        setFlowerPosition(0.8);
-        intake.setPower(0);
-        drive.splineToPoint(new Pose2D(48, 12, Math.toRadians(180)), false, false, 1, 1);
-        driveToTarget();
-
-
-
 
     }
 
@@ -198,14 +191,17 @@ public class RegularNeuronSplineAuto extends LinearOpMode {
 
             intake.setPower(1.0);
 
-            windmillServo.setPower(0.5);
+            windmillRight.setPower(0.18);
+            windmillLeft.setPower(0.18);
+
 
             waitMs(4000);
 
 
             intake.setPower(0);
 
-            windmillServo.setPower(0);
+            windmillRight.setPower(0);
+            windmillLeft.setPower(0);
 
         }
         else {
