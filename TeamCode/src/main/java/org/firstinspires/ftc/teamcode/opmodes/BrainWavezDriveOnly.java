@@ -64,17 +64,21 @@ public class BrainWavezDriveOnly extends OpMode {
     public void loop() {
         // Left stick drives and strafes. Right stick turns.
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        if (gamepad1.left_bumper){
-            transfer.setPower(0.7);
+        if (gamepad1.left_bumper) {
+            transfer.setPower(-1);
         }
-        else {
+        else if (gamepad1.right_bumper) {
+            transfer.setPower(1);
+        } else {
             transfer.setPower(0);
         }
-        if (gamepad1.left_bumper){
-            transfer.setPower(-0.7);
+        if (gamepad1.left_trigger_pressed) {
+            intake.setPower(1);
+        } else if (gamepad1.right_trigger_pressed) {
+            intake.setPower(-1);
         }
         else {
-            transfer.setPower(0);
+            intake.setPower(0);
         }
     }
 
