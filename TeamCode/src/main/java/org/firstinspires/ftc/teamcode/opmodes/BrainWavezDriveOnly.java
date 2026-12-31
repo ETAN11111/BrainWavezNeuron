@@ -26,6 +26,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "BrainWavez Drive Only", group = "StarterBot")
 public class BrainWavezDriveOnly extends OpMode {
@@ -35,6 +36,7 @@ public class BrainWavezDriveOnly extends OpMode {
     private DcMotor rightBackDrive;
     private DcMotor transfer;
     private DcMotor intake;
+    private Servo gate;
     @Override
     public void init() {
         intake = hardwareMap.get(DcMotor.class,"intake");
@@ -43,6 +45,7 @@ public class BrainWavezDriveOnly extends OpMode {
         rightFrontDrive = hardwareMap.get(DcMotor.class, "right_front_drive");
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
+        gate = hardwareMap.get(Servo.class,"gate");
 
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -50,6 +53,7 @@ public class BrainWavezDriveOnly extends OpMode {
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         transfer.setDirection(DcMotor.Direction.FORWARD);
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        gate.setDirection(Servo.Direction.REVERSE);
 
         leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -69,16 +73,25 @@ public class BrainWavezDriveOnly extends OpMode {
         }
         else if (gamepad1.right_bumper) {
             transfer.setPower(1);
-        } else {
+        }
+        else {
             transfer.setPower(0);
         }
+
         if (gamepad1.left_trigger_pressed) {
             intake.setPower(1);
-        } else if (gamepad1.right_trigger_pressed) {
+        }
+        else if (gamepad1.right_trigger_pressed) {
             intake.setPower(-1);
         }
         else {
             intake.setPower(0);
+        }
+        if(gamepad1.triangle){
+            gate.setPosition(.3);
+        }
+        else{
+            gate.setPosition(0);
         }
     }
 
